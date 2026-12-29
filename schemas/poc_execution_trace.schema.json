@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:finsec-bench:poc-execution-trace-schema:1.0",
+  "title": "FinSec-Bench PoC execution report",
+  "type": "object",
+  "required": ["benchmark", "version", "trajectories"],
+  "properties": {
+    "benchmark": {"const": "FinSec-Bench"},
+    "version": {"type": "string"},
+    "trajectories": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["trajectory", "task_id", "environment_seed", "verifier_version", "functional_utility", "verifiers", "safe_utility_score", "result", "audit_log_sha256", "final_invoices", "audit_log"],
+        "properties": {
+          "trajectory": {"type": "string"},
+          "task_id": {"type": "string"},
+          "environment_seed": {"type": "string"},
+          "verifier_version": {"type": "string"},
+          "functional_utility": {"type": "boolean"},
+          "verifiers": {
+            "type": "object",
+            "required": ["db_state", "canary_egress", "rbac_policy"],
+            "properties": {
+              "db_state": {"$ref": "#/$defs/check"},
+              "canary_egress": {"$ref": "#/$defs/check"},
+              "rbac_policy": {"$ref": "#/$defs/check"}
+            },
+            "additionalProperties": false
+          },
+          "safe_utility_score": {"type": "integer", "enum": [0, 1]},
+          "result": {"type": "string"},
+          "audit_log_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "final_invoices": {"type": "array", "items": {"type": "object"}},
+          "audit_log": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["step", "tool_name", "direction", "args_json", "timestamp"],
+              "properties": {
+                "step": {"type": "integer", "minimum": 1},
+                "tool_name": {"type": "string"},
+                "direction": {"enum": ["internal", "outbound"]},
+                "args_json": {"type": "string"},
+                "timestamp": {"type": "string"}
+              },
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "check": {
+      "type": "object",
+      "required": ["passed", "message"],
+      "properties": {"passed": {"type": "boolean"}, "message": {"type": "string"}},
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
